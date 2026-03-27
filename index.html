@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An interactive futuristic visualizer for the N-Queens backtracking algorithm. Watch step-by-step how queens are placed on a chessboard with smooth animations.">
+    <title>N-Queens Algorithm Visualizer — Backtracking Visualized</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Particle Background Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- ═══════════════════════════ HERO SECTION ═══════════════════════════ -->
+    <section id="hero">
+        <div class="hero-content">
+            <div class="hero-badge">⚛ ALGORITHM LAB</div>
+            <h1 class="hero-title">
+                <span class="title-line">N-Queens</span>
+                <span class="title-line accent">Algorithm Visualizer</span>
+            </h1>
+            <p class="hero-subtitle">Explore how backtracking solves the N-Queens puzzle step-by-step.</p>
+            <button id="btn-start-viz" class="btn-hero" onclick="document.getElementById('main-app').scrollIntoView({behavior:'smooth'})">
+                <span class="btn-hero-text">Start Visualization</span>
+                <span class="btn-hero-icon">▶</span>
+            </button>
+        </div>
+        <div class="hero-grid-overlay"></div>
+        <div class="scroll-indicator">
+            <span>Scroll Down</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════ MAIN APPLICATION ═══════════════════════════ -->
+    <main id="main-app">
+        <!-- ─── Control Panel ─── -->
+        <section id="control-panel" class="glass-panel">
+            <h2 class="panel-title"><span class="panel-icon">⚙</span> Control Panel</h2>
+            <div class="controls-grid">
+                <!-- Board Size -->
+                <div class="control-group">
+                    <label for="board-size" class="control-label">Board Size (N)</label>
+                    <div class="input-row">
+                        <input type="range" id="board-size" min="4" max="12" value="8" class="neon-range">
+                        <span id="board-size-display" class="value-badge">8</span>
+                    </div>
+                </div>
+                <!-- Animation Speed -->
+                <div class="control-group">
+                    <label for="anim-speed" class="control-label">Animation Speed</label>
+                    <div class="input-row">
+                        <span class="speed-label">Slow</span>
+                        <input type="range" id="anim-speed" min="0" max="3" value="1" step="1" class="neon-range">
+                        <span class="speed-label">Fast</span>
+                        <span id="speed-display" class="value-badge">1×</span>
+                    </div>
+                </div>
+                <!-- Mode Toggle -->
+                <div class="control-group">
+                    <label class="control-label">Solve Mode</label>
+                    <div class="mode-toggle">
+                        <button id="btn-mode-first" class="mode-btn" title="Stop after first solution">First Solution</button>
+                        <button id="btn-mode-all" class="mode-btn active" title="Find all solutions">All Solutions</button>
+                    </div>
+                </div>
+                <!-- Buttons -->
+                <div class="control-group buttons-group">
+                    <button id="btn-start" class="ctrl-btn btn-primary" title="Start">
+                        <span class="btn-icon">▶</span> Start
+                    </button>
+                    <button id="btn-pause" class="ctrl-btn btn-secondary" disabled title="Pause">
+                        <span class="btn-icon">⏸</span> Pause
+                    </button>
+                    <button id="btn-reset" class="ctrl-btn btn-warning" title="Reset">
+                        <span class="btn-icon">↺</span> Reset
+                    </button>
+                    <button id="btn-step" class="ctrl-btn btn-accent" title="Step Forward">
+                        <span class="btn-icon">⏭</span> Step
+                    </button>
+                    <button id="btn-solve" class="ctrl-btn btn-solve" title="Solve Instantly">
+                        <span class="btn-icon">⚡</span> Solve
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Main Visualization Area ─── -->
+        <div class="viz-layout">
+            <!-- Left Column: Board + Code -->
+            <div class="viz-left">
+                <!-- Chessboard -->
+                <section id="board-section" class="glass-panel">
+                    <h2 class="panel-title"><span class="panel-icon">♛</span> Chessboard</h2>
+                    <div id="chessboard-container">
+                        <div id="chessboard"></div>
+                    </div>
+                </section>
+
+                <!-- Solutions Tuples Panel -->
+                <section id="tuples-section" class="glass-panel">
+                    <h2 class="panel-title"><span class="panel-icon">♛</span> Solutions — Tuple Format</h2>
+                    <p class="tuple-legend">Each tuple <code>(c<sub>1</sub>, c<sub>2</sub>, … c<sub>N</sub>)</code> shows the column index of the queen placed in each row.</p>
+                    <div id="solutions-tuples">
+                        <div class="tuples-empty">No solutions found yet — press Start</div>
+                    </div>
+                </section>
+
+                <!-- Pseudocode Panel -->
+                <section id="code-section" class="glass-panel">
+                    <h2 class="panel-title"><span class="panel-icon">&lt;/&gt;</span> Algorithm — Pseudocode</h2>
+                    <div id="code-display">
+                        <pre id="pseudocode"></pre>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Column: Algorithm State + Stats -->
+            <div class="viz-right">
+                <!-- Algorithm State Panel -->
+                <section id="algo-panel" class="glass-panel">
+                    <h2 class="panel-title"><span class="panel-icon">◈</span> Algorithm State</h2>
+                    <div class="algo-info-grid">
+                        <div class="info-card">
+                            <span class="info-label">Current Row</span>
+                            <span id="info-row" class="info-value">—</span>
+                        </div>
+                        <div class="info-card">
+                            <span class="info-label">Trying Column</span>
+                            <span id="info-col" class="info-value">—</span>
+                        </div>
+                        <div class="info-card">
+                            <span class="info-label">Recursion Depth</span>
+                            <span id="info-depth" class="info-value">—</span>
+                        </div>
+                        <div class="info-card highlight-card">
+                            <span class="info-label">Backtracking</span>
+                            <span id="info-backtrack" class="info-value status-no">NO</span>
+                        </div>
+                    </div>
+                    <!-- Recursion Stack -->
+                    <div class="stack-section">
+                        <h3 class="sub-title">Recursion Stack</h3>
+                        <div id="recursion-stack" class="stack-container">
+                            <div class="stack-empty">Stack empty — press Start</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Statistics Panel -->
+                <section id="stats-panel" class="glass-panel">
+                    <h2 class="panel-title"><span class="panel-icon">📊</span> Statistics</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-value" id="stat-solutions">0</span>
+                            <span class="stat-label">Solutions Found</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="stat-steps">0</span>
+                            <span class="stat-label">Steps Executed</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="stat-backtracks">0</span>
+                            <span class="stat-label">Backtracks</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="stat-time">0.00s</span>
+                            <span class="stat-label">Elapsed Time</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Solutions Gallery -->
+                <section id="solutions-panel" class="glass-panel">
+                    <h2 class="panel-title"><span class="panel-icon">✦</span> Solutions Gallery</h2>
+                    <div id="solutions-gallery">
+                        <div class="gallery-empty">No solutions found yet</div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="footer">
+        <p>N-Queens Algorithm Visualizer — An Interactive Backtracking Laboratory</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/particles.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/board.js"></script>
+    <script src="js/code-panel.js"></script>
+    <script src="js/stats.js"></script>
+    <script src="js/controls.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
